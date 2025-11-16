@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Save a Comment</title>
+		<style>
+		  body {
+		  	font-family:Arial,Helvetica,sans-serif;
+		  	margin:2rem;
+		  	line-height:1.5;
+		  	background:#eee;
+		  	color:#000;
+		  }
+
+		  h1 {
+		  	margin:0 0 .5rem;
+		  	font-size:1.8rem;
+		  }
+
+		  p {
+		  	margin:.3rem 0;
+		  }
+
+		  #comments {
+		  	margin:1.5rem 0;
+		  }
+		  #comments .content {
+		  	margin:.3rem 0 .1rem;
+		  	font-weight:bold;
+		  }
+		  #comments .author {
+		  	margin:0 0 1rem;
+		  	font-size:.85rem;
+		  	color:#555;
+		  }
+
+		  form {
+		  	display:flex;
+		  	flex-direction:column;
+		  	gap:.7rem;
+		  	max-width:24rem;
+		  }
+
+		  textarea,input[type=email] {
+		  	padding:.5rem;
+		  	font-size:1rem;
+		  	border:1px solid #ccc;
+		  	border-radius:3px;
+		  	font-family:Arial,Helvetica,sans-serif;
+		  }
+
+		  button {
+		  	padding:.6rem 1rem;
+		  	font-size:1rem;
+		  	border:none;
+		  	border-radius:3px;
+		  	background:#6f42c1;
+		  	color:#fff;
+		  	cursor:pointer;
+		  }
+
+		  button:hover{
+		  	background:#5a2e9e;
+		  }
+		</style>
+	</head>
+	<body>
+		<h1>Saving a comment in HTML</h1>
+		<p>
+			To save a comment in HTML you need a combination of front and backend technologies, of course one can always just use the front end if they are learning, this blog shows how that can be done!
+		</p>
+		<div id="comments">
+		</div>
+		<form method="post" action="#" id="postcomment">
+			<textarea name="comment" id="comment" placeholder="Comment"></textarea>
+			<input type="email" id="email" name="email" placeholder="Email">
+			<button type="submit">Add Comment</button>
+		</form>
+		<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+		<script>
+			//keep comments global, this is somewhat frowned upon but it's for illistration
+			var comments = [];
+
+			/*
+			wait until the dom is available before trying to hook new events, this should be ready becaues we're after these elements but this is good practice
+			*/
+			$(document).ready(function() {
+
+				//check for storage availability, and populate the existing comments
+				if (storageAvailable("localStorage")) {
+					//check if we saved comments
+					if (localStorage.getItem("comments")) {
+						//loading comments into our global variable - local storage only uses strings
+						comments = JSON.parse(localStorage.getItem("comments"));
+
+						//loop through the comments array and load em
+						comments.forEach((comment) => {
+							$("#comments").append("<p class='content'>" + comment.content + "</p><p class='author'>" + comment.author + "</p>");
+						});
+					}
+				} 
+
+				//when the form is submitted
+				$("#postcomment").submit(function(e) {
+					//prevent the server side sending
+					e.preventDefault();
+
+					//disable the submit
+					$("button",this).attr('disabled','disabled');
+
+					//load the author and comment from code
+					var author = $("#email").val();
+					var content = $("#comment").val();
+
+					//add the comment to our comments array 
+					comments.push({ content, author });
+
+					//show the comment in our page
+					$("#comments").append("<p class='content'>" + content + "</p><p class='author'>" + author + "</p>");
+
+					//if we have local storage, save it back!
+					if (storageAvailable("localStorage")) {
+						localStorage.setItem("comments",  JSON.stringify(comments));
+					}
+
+					//clear the form 
+					$("#email").val(""); //pass an empty string, null returns the value not clears it
+					$("#comment").val("");
+
+					//enable the form 
+					$("button",this).removeAttr('disabled');
+				})
+			})
+
+			/**
+			 * check if HTML5 storage is available
+			 * code taken from https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API
+			 **/
+			function storageAvailable(type) {
+			  let storage;
+			  try {
+			    storage = window[type];
+			    const x = "__storage_test__";
+			    storage.setItem(x, x);
+			    storage.removeItem(x);
+			    return true;
+			  } catch (e) {
+			    return (
+			      e instanceof DOMException &&
+			      e.name === "QuotaExceededError" &&
+			      // acknowledge QuotaExceededError only if there's something already stored
+			      storage &&
+			      storage.length !== 0
+			    );
+			  }
+			}
+		</script>
+	</body>
+</html>
